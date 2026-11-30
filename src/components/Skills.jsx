@@ -3,13 +3,40 @@ import { useEffect, useRef, useState } from 'react'
 function useReveal() {
   const ref = useRef(null)
   const [visible, setVisible] = useState(false)
+
   useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { setVisible(true); obs.disconnect() }
-    }, { threshold: 0.1 })
-    if (ref.current) obs.observe(ref.current)
-    return () => obs.disconnect()
+    const el = ref.current
+    if (!el) return
+
+    const rect = el.getBoundingClientRect()
+    if (rect.top < window.innerHeight + 150 && rect.bottom > -100) {
+      setVisible(true)
+      return
+    }
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry && entry.isIntersecting) {
+          setVisible(true)
+          obs.disconnect()
+        }
+      },
+      { threshold: 0, rootMargin: '150px 0px 50px 0px' }
+    )
+
+    obs.observe(el)
+
+    const timer = setTimeout(() => {
+      setVisible(true)
+      obs.disconnect()
+    }, 800)
+
+    return () => {
+      obs.disconnect()
+      clearTimeout(timer)
+    }
   }, [])
+
   return [ref, visible]
 }
 
@@ -19,40 +46,40 @@ const technicalCategories = [
     category: 'Bahasa Pemrograman',
     icon: 'fas fa-code',
     skills: [
-      { name: 'PHP', icon: 'fab fa-php', level: 'Advanced' },
-      { name: 'Python', icon: 'fab fa-python', level: 'Intermediate' },
-      { name: 'Java', icon: 'fab fa-java', level: 'Intermediate' },
-      { name: 'JavaScript', icon: 'fab fa-js', level: 'Intermediate' },
-      { name: 'HTML', icon: 'fab fa-html5', level: 'Advanced' },
-      { name: 'CSS', icon: 'fab fa-css3-alt', level: 'Advanced' },
+      { name: 'PHP', icon: 'fab fa-php' },
+      { name: 'Python', icon: 'fab fa-python' },
+      { name: 'Java', icon: 'fab fa-java' },
+      { name: 'JavaScript', icon: 'fab fa-js' },
+      { name: 'HTML', icon: 'fab fa-html5' },
+      { name: 'CSS', icon: 'fab fa-css3-alt' },
     ],
   },
   {
     category: 'Framework & Styling',
     icon: 'fas fa-layer-group',
     skills: [
-      { name: 'Laravel', icon: 'fab fa-laravel', level: 'Advanced' },
-      { name: 'Tailwind CSS', icon: 'fas fa-wind', level: 'Advanced' },
-      { name: 'Bootstrap', icon: 'fab fa-bootstrap', level: 'Intermediate' },
+      { name: 'Laravel', icon: 'fab fa-laravel' },
+      { name: 'Tailwind CSS', icon: 'fas fa-wind' },
+      { name: 'Bootstrap', icon: 'fab fa-bootstrap' },
     ],
   },
   {
     category: 'Database & Arsitektur',
     icon: 'fas fa-database',
     skills: [
-      { name: 'MySQL', icon: 'fas fa-database', level: 'Advanced' },
-      { name: 'PostgreSQL', icon: 'fas fa-server', level: 'Intermediate' },
-      { name: 'Database Design', icon: 'fas fa-sitemap', level: 'Advanced' },
+      { name: 'MySQL', icon: 'fas fa-database' },
+      { name: 'PostgreSQL', icon: 'fas fa-server' },
+      { name: 'Database Design', icon: 'fas fa-sitemap' },
     ],
   },
   {
     category: 'Integrasi & Pemrosesan Data',
     icon: 'fas fa-microchip',
     skills: [
-      { name: 'REST API Integration', icon: 'fas fa-network-wired', level: 'Advanced' },
-      { name: 'AI Integration', icon: 'fas fa-robot', level: 'Intermediate' },
-      { name: 'Web Scraping', icon: 'fas fa-spider', level: 'Advanced' },
-      { name: 'Data Processing', icon: 'fas fa-chart-line', level: 'Advanced' },
+      { name: 'REST API Integration', icon: 'fas fa-network-wired' },
+      { name: 'AI Integration', icon: 'fas fa-robot' },
+      { name: 'Web Scraping', icon: 'fas fa-spider' },
+      { name: 'Data Processing', icon: 'fas fa-chart-line' },
     ],
   },
 ]
@@ -91,7 +118,7 @@ export default function Skills() {
       id="skills"
       className="py-24 relative overflow-hidden"
       style={{
-        background: 'radial-gradient(ellipse at 50% 50%, rgba(212,160,23,0.05) 0%, transparent 70%), #0a0a0f',
+        background: 'radial-gradient(ellipse at 50% 50%, rgba(var(--a500c),0.06) 0%, transparent 70%), rgb(var(--bgc))',
       }}
     >
       <div className="deco-circle" style={{ width: 500, height: 500, top: -150, right: -150, opacity: 0.05 }} />
@@ -113,7 +140,7 @@ export default function Skills() {
           <div className="flex items-center gap-3 mb-8">
             <div
               className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ background: 'rgba(212,160,23,0.15)', border: '1px solid rgba(212,160,23,0.3)' }}
+              style={{ background: 'rgba(var(--a500c),0.15)', border: '1px solid rgba(var(--a500c),0.3)' }}
             >
               <i className="fas fa-laptop-code text-gold-400 text-lg"></i>
             </div>
@@ -127,32 +154,32 @@ export default function Skills() {
             {technicalCategories.map((cat, i) => (
               <div
                 key={cat.category}
-                className="glass-card p-6 flex flex-col justify-between"
+                className="glass-card p-6 flex flex-col justify-between group hover:border-gold-400/50 transition-all duration-300"
                 style={{ transitionDelay: `${i * 0.1}s` }}
               >
                 <div>
-                  <div className="flex items-center gap-3 mb-5 pb-3" style={{ borderBottom: '1px solid rgba(212,160,23,0.15)' }}>
+                  <div className="flex items-center gap-3 mb-5 pb-3 border-b border-gold-400/15">
                     <div
-                      className="w-9 h-9 rounded-lg flex items-center justify-center text-gold-400"
-                      style={{ background: 'rgba(212,160,23,0.1)' }}
+                      className="w-9 h-9 rounded-lg flex items-center justify-center text-gold-400 transition-transform duration-300 group-hover:scale-110"
+                      style={{ background: 'rgba(var(--a500c),0.12)' }}
                     >
                       <i className={cat.icon}></i>
                     </div>
-                    <h4 className="font-semibold text-white text-base">{cat.category}</h4>
+                    <h4 className="font-semibold text-white text-base group-hover:text-gold-300 transition-colors">{cat.category}</h4>
                   </div>
 
                   <div className="flex flex-wrap gap-2.5">
                     {cat.skills.map(s => (
                       <div
                         key={s.name}
-                        className="group flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-300"
+                        className="group/chip flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all duration-300 cursor-default hover:scale-105 hover:border-gold-400/80 hover:shadow-[0_0_15px_rgba(var(--a500c),0.25)]"
                         style={{
                           background: 'rgba(17, 17, 24, 0.85)',
-                          border: '1px solid rgba(212,160,23,0.2)',
+                          border: '1px solid rgba(var(--a500c),0.2)',
                         }}
                       >
-                        <i className={`${s.icon} text-gold-400 group-hover:scale-110 transition-transform`}></i>
-                        <span className="text-sm font-medium text-gray-200 group-hover:text-gold-300 transition-colors">
+                        <i className={`${s.icon} text-gold-400 text-sm transition-transform duration-300 group-hover/chip:scale-125`}></i>
+                        <span className="text-sm font-medium text-gray-200 group-hover/chip:text-gold-300 transition-colors">
                           {s.name}
                         </span>
                       </div>
@@ -169,7 +196,7 @@ export default function Skills() {
           <div className="flex items-center gap-3 mb-8">
             <div
               className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ background: 'rgba(212,160,23,0.15)', border: '1px solid rgba(212,160,23,0.3)' }}
+              style={{ background: 'rgba(var(--a500c),0.15)', border: '1px solid rgba(var(--a500c),0.3)' }}
             >
               <i className="fas fa-handshake-simple text-gold-400 text-lg"></i>
             </div>
@@ -183,17 +210,20 @@ export default function Skills() {
             {softSkills.map((item, index) => (
               <div
                 key={item.title}
-                className="glass-card p-6 flex flex-col justify-between group hover:border-gold-400/50 transition-all duration-300"
+                className="glass-card p-6 flex flex-col justify-between group hover:border-gold-400/60 transition-all duration-400 hover:-translate-y-2 relative overflow-hidden"
                 style={{ transitionDelay: `${index * 0.1}s` }}
               >
+                {/* Top Glowing Accent Line */}
+                <div className="absolute top-0 left-0 h-[2px] w-0 bg-gradient-to-r from-gold-500 via-gold-400 to-gold-300 group-hover:w-full transition-all duration-500" />
+
                 <div>
                   <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center mb-5 transition-transform duration-300 group-hover:scale-110"
-                    style={{ background: 'rgba(212,160,23,0.15)', border: '1px solid rgba(212,160,23,0.3)' }}
+                    className="w-12 h-12 rounded-xl flex items-center justify-center mb-5 transition-all duration-300 group-hover:scale-110 group-hover:rotate-6 group-hover:bg-gold-400/20"
+                    style={{ background: 'rgba(var(--a500c),0.15)', border: '1px solid rgba(var(--a500c),0.3)' }}
                   >
                     <i className={`${item.icon} text-xl text-gold-400`}></i>
                   </div>
-                  <h4 className="text-lg font-bold text-white mb-2 group-hover:text-gold-400 transition-colors">
+                  <h4 className="text-lg font-bold text-white mb-2 group-hover:text-gold-300 transition-colors">
                     {item.title}
                   </h4>
                   <p className="text-gray-400 text-sm leading-relaxed">

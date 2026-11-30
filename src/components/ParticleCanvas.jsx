@@ -5,6 +5,7 @@ export default function ParticleCanvas() {
 
   useEffect(() => {
     const canvas = canvasRef.current
+    if (!canvas) return
     const ctx = canvas.getContext('2d')
     let animFrameId
 
@@ -15,33 +16,92 @@ export default function ParticleCanvas() {
     resize()
     window.addEventListener('resize', resize)
 
-    const PARTICLE_COUNT = 60
+    // Mouse coordinates tracking
+    const mouse = { x: null, y: null, radius: 140 }
+
+    const onMouseMove = (e) => {
+      mouse.x = e.clientX
+      mouse.y = e.clientY
+    }
+    const onMouseLeave = () => {
+      mouse.x = null
+      mouse.y = null
+    }
+
+    window.addEventListener('mousemove', onMouseMove)
+    window.addEventListener('mouseleave', onMouseLeave)
+
+    // Warna diambil dari variabel CSS tema aktif (canvas tidak bisa membaca var() langsung)
+    const palette = { light: '#f5c842', base: '#d4a017' }
+    const readPalette = () => {
+      const s = getComputedStyle(document.documentElement)
+      const a400 = s.getPropertyValue('--a400c').trim()
+      const a500 = s.getPropertyValue('--a500c').trim()
+      if (a400) palette.light = `rgb(${a400})`
+      if (a500) palette.base = `rgb(${a500})`
+    }
+    readPalette()
+    window.addEventListener('themechange', readPalette)
+
+    const PARTICLE_COUNT = Math.min(Math.floor(window.innerWidth / 20), 75)
+
     class Particle {
-      constructor() { this.reset() }
-      reset() {
-        this.x = Math.random() * canvas.width
+      constructor() {
+        this.reset(true)
+      }
+
+      reset(initial = false) {
+        this.x = initial ? Math.random() * canvas.width : (Math.random() > 0.5 ? 0 : canvas.width)
         this.y = Math.random() * canvas.height
-        this.size = Math.random() * 2 + 0.5
-        this.speedX = (Math.random() - 0.5) * 0.4
-        this.speedY = (Math.random() - 0.5) * 0.4
-        this.opacity = Math.random() * 0.4 + 0.1
-        this.color = Math.random() > 0.5 ? '#d4a017' : '#f5c842'
-        this.pulse = 0
+        this.size = Math.random() * 2 + 0.8
+        this.baseSpeedX = (Math.random() - 0.5) * 0.4
+        this.baseSpeedY = (Math.random() - 0.5) * 0.4
+        this.speedX = this.baseSpeedX
+        this.speedY = this.baseSpeedY
+        this.opacity = Math.random() * 0.45 + 0.15
+        this.light = Math.random() > 0.4
+        this.pulse = Math.random() * Math.PI * 2
         this.pulseSpeed = Math.random() * 0.02 + 0.01
       }
+
       update() {
+        // Rhythmic twinkling pulse
+        this.pulse += this.pulseSpeed
+
+        // Mouse interaction
+        if (mouse.x !== null && mouse.y !== null) {
+          const dx = mouse.x - this.x
+          const dy = mouse.y - this.y
+          const dist = Math.sqrt(dx * dx + dy * dy)
+          if (dist < mouse.radius) {
+            const force = (1 - dist / mouse.radius) * 0.8
+            // gentle deflection away from cursor
+            this.x -= (dx / dist) * force * 1.5
+            this.y -= (dy / dist) * force * 1.5
+          }
+        }
+
         this.x += this.speedX
         this.y += this.speedY
-        this.pulse += this.pulseSpeed
-        if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset()
+
+        // Wrap around bounds
+        if (this.x < -20) this.x = canvas.width + 10
+        if (this.x > canvas.width + 20) this.x = -10
+        if (this.y < -20) this.y = canvas.height + 10
+        if (this.y > canvas.height + 20) this.y = -10
       }
+
       draw() {
         const alpha = this.opacity * (0.6 + 0.4 * Math.sin(this.pulse))
+        const color = this.light ? palette.light : palette.base
         ctx.beginPath()
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2)
-        ctx.fillStyle = this.color
-        ctx.globalAlpha = alpha
+        ctx.fillStyle = color
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha))
+        ctx.shadowColor = color
+        ctx.shadowBlur = 8
         ctx.fill()
+        ctx.shadowBlur = 0
         ctx.globalAlpha = 1
       }
     }
@@ -49,18 +109,36 @@ export default function ParticleCanvas() {
     const particles = Array.from({ length: PARTICLE_COUNT }, () => new Particle())
 
     const drawConnections = () => {
+      // Connect particles to each other
       for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
           const dx = particles[i].x - particles[j].x
           const dy = particles[i].y - particles[j].y
           const dist = Math.sqrt(dx * dx + dy * dy)
-          if (dist < 120) {
+          if (dist < 110) {
             ctx.beginPath()
-            ctx.strokeStyle = '#d4a017'
-            ctx.globalAlpha = (1 - dist / 120) * 0.08
-            ctx.lineWidth = 1
+            ctx.strokeStyle = palette.base
+            ctx.globalAlpha = (1 - dist / 110) * 0.12
+            ctx.lineWidth = 0.8
             ctx.moveTo(particles[i].x, particles[i].y)
             ctx.lineTo(particles[j].x, particles[j].y)
+            ctx.stroke()
+            ctx.globalAlpha = 1
+          }
+        }
+
+        // Connect particles to mouse
+        if (mouse.x !== null && mouse.y !== null) {
+          const mdx = particles[i].x - mouse.x
+          const mdy = particles[i].y - mouse.y
+          const mdist = Math.sqrt(mdx * mdx + mdy * mdy)
+          if (mdist < mouse.radius) {
+            ctx.beginPath()
+            ctx.strokeStyle = palette.light
+            ctx.globalAlpha = (1 - mdist / mouse.radius) * 0.28
+            ctx.lineWidth = 1
+            ctx.moveTo(particles[i].x, particles[i].y)
+            ctx.lineTo(mouse.x, mouse.y)
             ctx.stroke()
             ctx.globalAlpha = 1
           }
@@ -71,13 +149,19 @@ export default function ParticleCanvas() {
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       drawConnections()
-      particles.forEach(p => { p.update(); p.draw() })
+      particles.forEach(p => {
+        p.update()
+        p.draw()
+      })
       animFrameId = requestAnimationFrame(animate)
     }
     animate()
 
     return () => {
       window.removeEventListener('resize', resize)
+      window.removeEventListener('mousemove', onMouseMove)
+      window.removeEventListener('mouseleave', onMouseLeave)
+      window.removeEventListener('themechange', readPalette)
       cancelAnimationFrame(animFrameId)
     }
   }, [])
@@ -85,7 +169,15 @@ export default function ParticleCanvas() {
   return (
     <canvas
       ref={canvasRef}
-      style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 0 }}
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100%',
+        height: '100%',
+        pointerEvents: 'none',
+        zIndex: 0,
+      }}
     />
   )
 }

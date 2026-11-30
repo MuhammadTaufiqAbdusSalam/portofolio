@@ -3,13 +3,40 @@ import { useEffect, useRef, useState } from 'react'
 function useReveal() {
   const ref = useRef(null)
   const [visible, setVisible] = useState(false)
+
   useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { setVisible(true); obs.disconnect() }
-    }, { threshold: 0.1 })
-    if (ref.current) obs.observe(ref.current)
-    return () => obs.disconnect()
+    const el = ref.current
+    if (!el) return
+
+    const rect = el.getBoundingClientRect()
+    if (rect.top < window.innerHeight + 150 && rect.bottom > -100) {
+      setVisible(true)
+      return
+    }
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry && entry.isIntersecting) {
+          setVisible(true)
+          obs.disconnect()
+        }
+      },
+      { threshold: 0, rootMargin: '150px 0px 50px 0px' }
+    )
+
+    obs.observe(el)
+
+    const timer = setTimeout(() => {
+      setVisible(true)
+      obs.disconnect()
+    }, 800)
+
+    return () => {
+      obs.disconnect()
+      clearTimeout(timer)
+    }
   }, [])
+
   return [ref, visible]
 }
 
@@ -94,20 +121,20 @@ function TimelineItem({ item, index, visible }) {
       style={{ transitionDelay: `${index * 0.12}s` }}
     >
       <div className="timeline-dot" style={{ top: 6 }} />
-      <div className="glass-card p-6 ml-4">
+      <div className="glass-card p-6 ml-4 group hover:border-gold-400/60 hover:shadow-[0_0_30px_rgba(var(--a500c),0.18)] transition-all duration-400 hover:translate-x-2">
         <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
           <div className="max-w-2xl">
-            <h3 className="text-lg font-bold text-white">{item.title}</h3>
-            <p className="font-medium text-sm mt-0.5" style={{ color: '#f5c842' }}>{item.org}</p>
+            <h3 className="text-lg font-bold text-white group-hover:text-gold-300 transition-colors">{item.title}</h3>
+            <p className="font-medium text-sm mt-0.5" style={{ color: 'rgb(var(--a400c))' }}>{item.org}</p>
           </div>
-          <span className="badge text-xs">{item.period}</span>
+          <span className="badge text-xs group-hover:bg-gold-400/25 transition-colors">{item.period}</span>
         </div>
 
         {item.points ? (
           <ul className="text-gray-400 text-sm space-y-2 mt-3">
             {item.points.map((pt, i) => (
               <li key={i} className="flex items-start gap-2.5">
-                <span className="text-gold-400 text-xs mt-1.5 flex-shrink-0">◆</span>
+                <span className="text-gold-400 text-xs mt-1.5 flex-shrink-0 transition-transform duration-300 group-hover:scale-125">◆</span>
                 <span className="leading-relaxed">{pt}</span>
               </li>
             ))}
@@ -129,7 +156,7 @@ export default function Experience() {
       id="experience"
       className="py-24 relative overflow-hidden"
       style={{
-        background: 'radial-gradient(ellipse at 30% 50%, rgba(212,160,23,0.04) 0%, transparent 60%), #0a0a0f',
+        background: 'radial-gradient(ellipse at 30% 50%, rgba(var(--a500c),0.04) 0%, transparent 60%), rgb(var(--bgc))',
       }}
     >
       <div className="max-w-4xl mx-auto px-6 relative z-10">

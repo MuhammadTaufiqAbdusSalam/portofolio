@@ -27,13 +27,40 @@ import pos3 from '../assets/pos3.png'
 function useReveal() {
   const ref = useRef(null)
   const [visible, setVisible] = useState(false)
+
   useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { setVisible(true); obs.disconnect() }
-    }, { threshold: 0.1 })
-    if (ref.current) obs.observe(ref.current)
-    return () => obs.disconnect()
+    const el = ref.current
+    if (!el) return
+
+    const rect = el.getBoundingClientRect()
+    if (rect.top < window.innerHeight + 150 && rect.bottom > -100) {
+      setVisible(true)
+      return
+    }
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry && entry.isIntersecting) {
+          setVisible(true)
+          obs.disconnect()
+        }
+      },
+      { threshold: 0, rootMargin: '150px 0px 50px 0px' }
+    )
+
+    obs.observe(el)
+
+    const timer = setTimeout(() => {
+      setVisible(true)
+      obs.disconnect()
+    }, 800)
+
+    return () => {
+      obs.disconnect()
+      clearTimeout(timer)
+    }
   }, [])
+
   return [ref, visible]
 }
 
@@ -140,13 +167,13 @@ function Lightbox({ images, index, title, onClose, onChange }) {
 
   const roundBtn = {
     position: 'absolute', width: 44, height: 44, borderRadius: '50%',
-    border: '1px solid rgba(212,160,23,0.4)', cursor: 'pointer',
-    background: 'rgba(10,10,15,0.8)', color: '#f5c842',
+    border: '1px solid rgba(var(--a500c),0.4)', cursor: 'pointer',
+    background: 'rgba(var(--bgc),0.8)', color: 'rgb(var(--a400c))',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     transition: 'background 0.2s ease',
   }
-  const hoverOn = e => (e.currentTarget.style.background = 'rgba(212,160,23,0.8)')
-  const hoverOff = e => (e.currentTarget.style.background = 'rgba(10,10,15,0.8)')
+  const hoverOn = e => (e.currentTarget.style.background = 'rgba(var(--a500c),0.8)')
+  const hoverOff = e => (e.currentTarget.style.background = 'rgba(var(--bgc),0.8)')
 
   return createPortal(
     <div
@@ -178,8 +205,8 @@ function Lightbox({ images, index, title, onClose, onChange }) {
         onClick={e => e.stopPropagation()}
         style={{
           maxWidth: '100%', maxHeight: '100%', objectFit: 'contain',
-          borderRadius: 12, border: '1px solid rgba(212,160,23,0.25)',
-          boxShadow: '0 0 60px rgba(212,160,23,0.15)',
+          borderRadius: 12, border: '1px solid rgba(var(--a500c),0.25)',
+          boxShadow: '0 0 60px rgba(var(--a500c),0.15)',
         }}
       />
 
@@ -210,9 +237,9 @@ function Lightbox({ images, index, title, onClose, onChange }) {
         onClick={e => e.stopPropagation()}
         style={{
           position: 'absolute', bottom: 16, left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(10,10,15,0.8)', border: '1px solid rgba(212,160,23,0.3)',
+          background: 'rgba(var(--bgc),0.8)', border: '1px solid rgba(var(--a500c),0.3)',
           borderRadius: 20, padding: '4px 16px', fontSize: '0.8rem',
-          color: '#f5c842', fontWeight: 600, whiteSpace: 'nowrap',
+          color: 'rgb(var(--a400c))', fontWeight: 600, whiteSpace: 'nowrap',
           maxWidth: 'calc(100% - 32px)', overflow: 'hidden', textOverflow: 'ellipsis',
         }}
       >
@@ -338,8 +365,8 @@ function ImageSlider({ images, title }) {
       <div style={{
         position: 'absolute', bottom: 10, right: 10, zIndex: 10, pointerEvents: 'none',
         width: 28, height: 28, borderRadius: '50%',
-        background: 'rgba(10,10,15,0.75)', border: '1px solid rgba(212,160,23,0.3)',
-        color: '#f5c842', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: 'rgba(var(--bgc),0.75)', border: '1px solid rgba(var(--a500c),0.3)',
+        color: 'rgb(var(--a400c))', display: 'flex', alignItems: 'center', justifyContent: 'center',
       }}>
         <i className="fas fa-expand" style={{ fontSize: 11 }}></i>
       </div>
@@ -353,12 +380,12 @@ function ImageSlider({ images, title }) {
             style={{
               position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)',
               width: 32, height: 32, borderRadius: '50%', border: 'none', cursor: 'pointer',
-              background: 'rgba(10,10,15,0.7)', backdropFilter: 'blur(4px)',
-              color: '#f5c842', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: 'rgba(var(--bgc),0.7)', backdropFilter: 'blur(4px)',
+              color: 'rgb(var(--a400c))', display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'all 0.2s ease', zIndex: 10,
             }}
-            onMouseEnter={e => e.currentTarget.style.background = 'rgba(212,160,23,0.8)'}
-            onMouseLeave={e => e.currentTarget.style.background = 'rgba(10,10,15,0.7)'}
+            onMouseEnter={e => e.currentTarget.style.background = 'rgba(var(--a500c),0.8)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'rgba(var(--bgc),0.7)'}
           >
             <i className="fas fa-chevron-left" style={{ fontSize: 12 }}></i>
           </button>
@@ -369,12 +396,12 @@ function ImageSlider({ images, title }) {
             style={{
               position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)',
               width: 32, height: 32, borderRadius: '50%', border: 'none', cursor: 'pointer',
-              background: 'rgba(10,10,15,0.7)', backdropFilter: 'blur(4px)',
-              color: '#f5c842', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: 'rgba(var(--bgc),0.7)', backdropFilter: 'blur(4px)',
+              color: 'rgb(var(--a400c))', display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'all 0.2s ease', zIndex: 10,
             }}
-            onMouseEnter={e => e.currentTarget.style.background = 'rgba(212,160,23,0.8)'}
-            onMouseLeave={e => e.currentTarget.style.background = 'rgba(10,10,15,0.7)'}
+            onMouseEnter={e => e.currentTarget.style.background = 'rgba(var(--a500c),0.8)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'rgba(var(--bgc),0.7)'}
           >
             <i className="fas fa-chevron-right" style={{ fontSize: 12 }}></i>
           </button>
@@ -395,7 +422,7 @@ function ImageSlider({ images, title }) {
                   borderRadius: 4,
                   border: 'none',
                   cursor: 'pointer',
-                  background: i === current ? '#f5c842' : 'rgba(255,255,255,0.35)',
+                  background: i === current ? 'rgb(var(--a400c))' : 'rgba(255,255,255,0.35)',
                   transition: 'all 0.3s ease',
                   padding: 0,
                 }}
@@ -406,9 +433,9 @@ function ImageSlider({ images, title }) {
           {/* Counter badge */}
           <div style={{
             position: 'absolute', top: 10, right: 10, zIndex: 10,
-            background: 'rgba(10,10,15,0.75)', backdropFilter: 'blur(4px)',
+            background: 'rgba(var(--bgc),0.75)', backdropFilter: 'blur(4px)',
             borderRadius: 20, padding: '2px 10px', fontSize: '0.7rem',
-            color: '#f5c842', fontWeight: 600, border: '1px solid rgba(212,160,23,0.3)',
+            color: 'rgb(var(--a400c))', fontWeight: 600, border: '1px solid rgba(var(--a500c),0.3)',
           }}>
             {current + 1} / {total}
           </div>
@@ -432,25 +459,25 @@ function ImageSlider({ images, title }) {
 // ── Project Card ──────────────────────────────────────────────────────
 function ProjectCard({ project, visible }) {
   return (
-    <div className={`glass-card overflow-hidden reveal ${visible ? 'visible' : ''}`}>
+    <div className={`glass-card overflow-hidden reveal group hover:border-gold-400/60 hover:shadow-[0_15px_40px_-10px_rgba(0,0,0,0.6),0_0_30px_rgba(var(--a500c),0.2)] transition-all duration-400 hover:-translate-y-2 ${visible ? 'visible' : ''}`}>
 
       {/* Slider */}
       <div style={{ position: 'relative', borderRadius: '16px 16px 0 0', overflow: 'hidden' }}>
         <ImageSlider images={project.images} title={project.title} />
         {/* Category badge */}
         <div style={{ position: 'absolute', top: 12, left: 12, zIndex: 20, pointerEvents: 'none' }}>
-          <span className="badge text-xs">{project.categoryLabel}</span>
+          <span className="badge text-xs shadow-lg backdrop-blur-md">{project.categoryLabel}</span>
         </div>
       </div>
 
       {/* Body */}
       <div className="p-6">
-        <h3 className="text-xl font-bold mb-2">{project.title}</h3>
+        <h3 className="text-xl font-bold mb-2 text-white group-hover:text-gold-300 transition-colors">{project.title}</h3>
         <p className="text-gray-400 text-sm leading-relaxed mb-4">{project.desc}</p>
         <div className="flex flex-wrap gap-2">
           {project.tags.map(tag => (
-            <span key={tag} className="text-xs px-2 py-1 rounded text-gray-400"
-              style={{ background: '#2d2d3d' }}>{tag}</span>
+            <span key={tag} className="text-xs px-2.5 py-1 rounded-lg text-gray-300 transition-all duration-300 hover:text-gold-300 hover:bg-gold-400/15 border border-white/5 hover:border-gold-400/30 cursor-default"
+              style={{ background: '#1c1c28' }}>{tag}</span>
           ))}
         </div>
       </div>
@@ -485,9 +512,9 @@ export default function Projects() {
             <button
               key={f.key}
               onClick={() => setActiveFilter(f.key)}
-              className="badge px-6 py-2 cursor-pointer transition-all duration-300"
+              className="badge px-6 py-2 cursor-pointer transition-all duration-300 hover:scale-105"
               style={activeFilter === f.key
-                ? { background: 'rgba(212,160,23,0.4)', borderColor: '#d4a017' }
+                ? { background: 'rgba(var(--a500c),0.35)', borderColor: 'rgb(var(--a400c))', color: '#fff', boxShadow: '0 0 20px rgba(var(--a500c),0.4)' }
                 : {}
               }
             >

@@ -42,9 +42,9 @@ export default function Navbar() {
       style={{
         position: 'fixed', top: 0, width: '100%', zIndex: 1000,
         padding: scrolled ? '12px 0' : '20px 0',
-        background: scrolled ? 'rgba(10,10,15,0.95)' : 'transparent',
+        background: scrolled ? 'rgba(var(--bgc),0.95)' : 'transparent',
         backdropFilter: scrolled ? 'blur(20px)' : 'none',
-        borderBottom: scrolled ? '1px solid rgba(212,160,23,0.2)' : 'none',
+        borderBottom: scrolled ? '1px solid rgba(var(--a500c),0.2)' : 'none',
         transition: 'all 0.4s ease',
       }}
     >
@@ -92,7 +92,7 @@ export default function Navbar() {
       {/* Mobile Menu */}
       {mobileOpen && (
         <div className="md:hidden flex flex-col gap-4 px-6 pt-4 pb-6"
-          style={{ background: '#111118', borderTop: '1px solid rgba(212,160,23,0.2)' }}>
+          style={{ background: '#111118', borderTop: '1px solid rgba(var(--a500c),0.2)' }}>
           {links.map(link => (
             <a key={link.id} href={`#${link.id}`}
               onClick={e => handleNavClick(e, link.id)}

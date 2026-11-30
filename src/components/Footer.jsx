@@ -2,7 +2,7 @@ export default function Footer() {
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 
   return (
-    <footer className="py-12" style={{ borderTop: '1px solid rgba(212,160,23,0.15)' }}>
+    <footer className="py-12" style={{ borderTop: '1px solid rgba(var(--a500c),0.15)' }}>
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
 
@@ -39,7 +39,7 @@ export default function Footer() {
         </div>
 
         <div className="text-center mt-8 text-gray-600 text-sm">
-          <p>© 2026 <span style={{ color: '#f5c842' }}>Muhammad Taufiq Abdus Salam</span>. All rights reserved.</p>
+          <p>© 2026 <span style={{ color: 'rgb(var(--a400c))' }}>Muhammad Taufiq Abdus Salam</span>. All rights reserved.</p>
         </div>
       </div>
     </footer>

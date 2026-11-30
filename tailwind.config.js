@@ -8,18 +8,19 @@ export default {
     extend: {
       colors: {
         dark: {
-          900: '#0a0a0f',
+          900: 'rgb(var(--bg) / <alpha-value>)',
           800: '#111118',
           700: '#1a1a24',
           600: '#22222f',
           500: '#2d2d3d',
         },
+        // "gold" sekarang mengikuti tema aktif (lihat [data-theme] di index.css)
         gold: {
-          300: '#ffd980',
-          400: '#f5c842',
-          500: '#d4a017',
-          600: '#b8860b',
-          700: '#9a6f00',
+          300: 'rgb(var(--a300) / <alpha-value>)',
+          400: 'rgb(var(--a400) / <alpha-value>)',
+          500: 'rgb(var(--a500) / <alpha-value>)',
+          600: 'rgb(var(--a600) / <alpha-value>)',
+          700: 'rgb(var(--a600) / <alpha-value>)',
         },
       },
       fontFamily: {

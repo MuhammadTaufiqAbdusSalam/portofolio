@@ -10,6 +10,14 @@
     <meta property="og:description" content="Portfolio profesional Full Stack Developer - Modern Web Applications" />
     <title>Muhammad Taufiq Abdus Salam | Full Stack Developer</title>
 
+    <!-- Terapkan tema tersimpan sebelum halaman dirender (mencegah kedipan warna) -->
+    <script>
+      try {
+        var t = localStorage.getItem('portfolio-theme');
+        if (t) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <!-- Google Fonts -->

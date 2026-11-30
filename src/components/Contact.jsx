@@ -3,13 +3,40 @@ import { useEffect, useRef, useState } from 'react'
 function useReveal() {
   const ref = useRef(null)
   const [visible, setVisible] = useState(false)
+
   useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { setVisible(true); obs.disconnect() }
-    }, { threshold: 0.1 })
-    if (ref.current) obs.observe(ref.current)
-    return () => obs.disconnect()
+    const el = ref.current
+    if (!el) return
+
+    const rect = el.getBoundingClientRect()
+    if (rect.top < window.innerHeight + 150 && rect.bottom > -100) {
+      setVisible(true)
+      return
+    }
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry && entry.isIntersecting) {
+          setVisible(true)
+          obs.disconnect()
+        }
+      },
+      { threshold: 0, rootMargin: '150px 0px 50px 0px' }
+    )
+
+    obs.observe(el)
+
+    const timer = setTimeout(() => {
+      setVisible(true)
+      obs.disconnect()
+    }, 800)
+
+    return () => {
+      obs.disconnect()
+      clearTimeout(timer)
+    }
   }, [])
+
   return [ref, visible]
 }
 
@@ -42,12 +69,12 @@ const contactItems = [
 
 function ContactCard({ item }) {
   return (
-    <div className="glass-card p-4 sm:p-6 flex items-center gap-4 sm:gap-5 group min-w-0">
+    <div className="glass-card p-4 sm:p-6 flex items-center gap-4 sm:gap-5 group min-w-0 hover:border-gold-400/60 hover:shadow-[0_0_25px_rgba(var(--a500c),0.18)] transition-all duration-300 hover:-translate-y-1">
       <div
-        className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110"
-        style={{ background: 'rgba(212,160,23,0.15)', border: '1px solid rgba(212,160,23,0.3)' }}
+        className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:rotate-6 group-hover:bg-gold-400/25 group-hover:border-gold-400"
+        style={{ background: 'rgba(var(--a500c),0.15)', border: '1px solid rgba(var(--a500c),0.3)' }}
       >
-        <i className={`${item.icon} text-xl`} style={{ color: '#f5c842' }}></i>
+        <i className={`${item.icon} text-xl`} style={{ color: 'rgb(var(--a400c))' }}></i>
       </div>
       <div className="min-w-0">
         <p className="text-gray-400 text-sm mb-1">{item.label}</p>
@@ -89,13 +116,13 @@ export default function Contact() {
 
   const inputStyle = {
     width: '100%', minWidth: 0, padding: '12px 16px', borderRadius: 12,
-    background: 'rgba(10,10,15,0.8)', border: '1px solid rgba(212,160,23,0.2)',
+    background: 'rgba(var(--bgc),0.8)', border: '1px solid rgba(var(--a500c),0.2)',
     color: '#e8e8f0', fontSize: '0.875rem', outline: 'none',
     transition: 'border-color 0.3s ease',
   }
 
-  const handleFocus = e => e.target.style.borderColor = 'rgba(212,160,23,0.6)'
-  const handleBlur = e => e.target.style.borderColor = 'rgba(212,160,23,0.2)'
+  const handleFocus = e => e.target.style.borderColor = 'rgba(var(--a500c),0.6)'
+  const handleBlur = e => e.target.style.borderColor = 'rgba(var(--a500c),0.2)'
 
   return (
     <section id="contact" className="py-24 relative overflow-hidden">
