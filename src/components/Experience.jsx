@@ -57,8 +57,15 @@ const timeline = [
     title: 'Full-Stack Developer',
     org: 'Dashboard Pemetaan Sebaran Harga Komoditas Bahan Pokok Jawa Timur | Skripsi',
     period: 'Februari 2026 - Juli 2026',
-    desc: 'Mengembangkan dashboard pemetaan harga komoditas pangan berdasarkan data SISKAPERBAPO. Membangun proses web scraping menggunakan Python untuk mengambil dan menyimpan data harga komoditas ke PostgreSQL. Mengembangkan visualisasi peta interaktif menggunakan Leaflet.js untuk menampilkan persebaran harga komoditas di wilayah Jawa Timur, membuat grafik tren dan perbandingan harga menggunakan Chart.js, serta mengintegrasikan Gemini AI API untuk menghasilkan analisis stabilitas harga komoditas berdasarkan data statistik.',
-  },
+    points: [
+      'Mengembangkan dashboard pemetaan harga komoditas pangan berdasarkan data SISKAPERBAPO',
+      'Membangun proses web scraping menggunakan Python untuk mengambil dan menyimpan data harga komoditas ke PostgreSQL',
+      'Mengembangkan visualisasi peta interaktif menggunakan Leaflet.js untuk menampilkan persebaran harga komoditas di wilayah Jawa Timur',
+      'Membuat grafik tren dan perbandingan harga komoditas menggunakan Chart.js',
+      'Mengintegrasikan Gemini AI API untuk menghasilkan analisis stabilitas harga komoditas berdasarkan data statistik.',
+    ],
+    },
+
   {
     title: 'Full-Stack Developer',
     org: 'Frozeria — Sistem Informasi Manajemen Stok Frozen Food | Laravel, PHP, MySQL, Bootstrap 4, AJAX',
@@ -75,19 +82,35 @@ const timeline = [
     title: 'Full Stack Developer',
     org: 'Magang / PT Putra Restu Ibu Abadi',
     period: 'Juli 2025 - Desember 2025',
-    desc: 'Mengembangkan sistem informasi manajemen limbah B3 berbasis web untuk mengelola pencatatan, pengolahan, dan pengiriman residu. Mengimplementasikan fitur multi-role authentication, manajemen data, import/export laporan Excel dan PDF, dashboard analytics, serta algoritma FIFO untuk pengelolaan stok residu menggunakan Laravel, PHP, dan MySQL.',
+    points:[ 
+      'Mengembangkan sistem informasi berbasis web bernama "Waste Log" menggunakan framework Laravel untuk mendigitalisasi proses pencatatan dan pelaporan pengelolaan limbah B3 dan Non-B3.',
+      'Merancang dan mengimplementasikan fitur utama sistem yang meliputi input data limbah masuk, pengolahan data menggunakan metode First In First Out (FIFO), dan perhitungan otomatis residu hasil pengolahan.',
+      'Membangun dashboard visualisasi data dan mengintegrasikan fitur untuk mengekspor serta mengimpor laporan harian dan bulanan ke dalam format PDF dan Excel.',
+      'Melakukan analisis kebutuhan sistem operasional dan merancang arsitektur basis data melalui pembuatan Entity Relationship Diagram (ERD), Class Diagram, Use Case Diagram, dan Activity Diagram.',
+      'Mendesain antarmuka pengguna (UI/UX) mockup untuk berbagai peran tingkatan akses, termasuk Super Admin, Pimpinan, Admin Penerimaan, dan Admin Pengolahan.',
+      'Melakukan pengembangan dan pemeliharaan website perusahaan menggunakan WordPress.',
+    ],
   },
   {
     title: 'Full-Stack Developer',
     org: 'Website Penjualan Mini Gift',
     period: 'Mei 2025 - Juli 2025',
-    desc: 'Mengembangkan website penjualan produk Mini Gift menggunakan framework Laravel. Membangun fitur pengelolaan produk dan alur pemesanan pelanggan.',
+    points: [
+      'Mengembangkan website penjualan produk Mini Gift menggunakan framework Laravel.', 
+      'Membangun fitur pengelolaan produk dan alur pemesanan pelanggan.',
+    ]
   },
   {
     title: 'Back-end & Front-end Developer',
     org: 'Sistem Informasi Pendataan Sertifikasi dan Pelatihan Dosen JTI Polinema',
     period: 'Agustus 2024 - Desember 2024',
-    desc: 'Mengembangkan aplikasi berbasis web dan mobile untuk mengelola data sertifikasi dan pelatihan dosen. Menganalisis kebutuhan sistem melalui kolaborasi tim, merancang UI/UX untuk tampilan mobile dan web agar alur pengguna intuitif dan mudah diakses, membangun fitur pengelolaan data menggunakan Laravel dan Flutter, serta merancang dan mengelola database MySQL untuk penyimpanan data sistem.',
+    points: [
+      'Mengembangkan aplikasi berbasis web dan mobile untuk mengelola data sertifikasi dan pelatihan.',
+      'Menganalisis kebutuhan sistem melalui kolaborasi tim',
+      'Merancang UI/UX untuk tampilan mobile dan web agar alur pengguna intuitif dan mudah diakses',
+      'Membangun fitur pengelolaan data menggunakan Laravel dan Flutter',
+      'Merancang dan mengelola database MySQL untuk penyimpanan data sistem.',
+    ]
   },
   {
     title: 'Full-Stack Developer',
@@ -101,10 +124,14 @@ const timeline = [
     ],
   },
   {
-    title: 'Deployment & Frontend',
+    title: 'Deployment',
     org: 'Survei Kepuasan Pelanggan Polinema',
     period: 'Februari 2024 - Juni 2024',
-    desc: 'Menganalisis kebutuhan sistem melalui kolaborasi tim, merancang UI/UX menggunakan Figma, dan membangun antarmuka serta fungsionalitas survei menggunakan HTML, PHP, dan CSS. Merancang dan mengelola database MySQL untuk mendukung penyimpanan data sistem.',
+    points: [
+      'Menganalisis kebutuhan sistem melalui kolaborasi tim',
+      'Merancang UI/UX menggunakan Figma, dan membangun antarmuka serta fungsionalitas survei menggunakan HTML, PHP, dan CSS.',
+      'Merancang dan mengelola database MySQL untuk mendukung penyimpanan data sistem.',
+    ]
   },
   {
     title: 'Sistem Informasi Bisnis',
